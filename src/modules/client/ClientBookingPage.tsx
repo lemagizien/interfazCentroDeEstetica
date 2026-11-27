@@ -39,7 +39,7 @@ type ReservaConfirmada = {
   direccion?: string;
 };
 const ZONA = "America/Argentina/Buenos_Aires";
-const API_ORIGEN = new URL(import.meta.env.VITE_API_URL || "http://localhost:4000/api").origin;
+const API_ORIGEN = new URL(import.meta.env.VITE_API_URL || "/api", window.location.origin).origin;
 const hoyArgentina = () => new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const sumarDias = (fecha: string, dias: number) => { const [y,m,d] = fecha.split("-").map(Number); return new Date(Date.UTC(y,m-1,d+dias)).toISOString().slice(0,10); };
 const fechaVisible = (fecha: string) => new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${fecha}T12:00:00Z`));

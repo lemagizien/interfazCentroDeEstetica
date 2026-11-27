@@ -7,6 +7,7 @@ import { OwnerDashboardPage } from "../modules/owner/dashboard/OwnerDashboardPag
 import { SuperadminLoginPage } from "../modules/superadmin/auth/SuperadminLoginPage";
 import { AgendiaHomePage } from "../modules/agendia/AgendiaHomePage";
 import { AdminDashboardPage } from "../modules/superadmin/dashboard/AdminDashboardPage";
+import { TelegramRegistrationPage } from "../modules/telegram/TelegramRegistrationPage";
 
 import { authService } from "../services/auth.service";
 
@@ -42,6 +43,7 @@ export const AppRoutes = () => {
     <Routes>
       {/* Página principal de Agendia */}
       <Route path="/" element={<AgendiaHomePage />} />
+      <Route path="/registro-telegram" element={<TelegramRegistrationPage />} />
 
       {/* Login administrativo de cada centro */}
       <Route path="/centros/:slug/admin/login" element={<OwnerAuthPage enter={() => { }} />} />

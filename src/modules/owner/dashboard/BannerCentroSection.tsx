@@ -2,8 +2,8 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
 type Centro = { banner_url?: string | null; nombre?: string; titulo_pagina?: string | null; descripcion_pagina?: string | null };
 type Respuesta = { status?: string; data?: Centro; message?: string };
-const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
-const origen = new URL(API).origin;
+const API = import.meta.env.VITE_API_URL || "/api";
+const origen = new URL(API, window.location.origin).origin;
 const urlBanner = (ruta?: string | null) => ruta ? new URL(ruta, origen).href : "";
 
 export const BannerCentroSection = ({ token }: { token: string }) => {
