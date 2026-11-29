@@ -1,4 +1,4 @@
-# Alma Estética — Frontend
+# Agendia — Frontend
 
 Aplicación web para la reserva y administración de turnos de un centro de estética. Incluye una experiencia para clientes y un panel de gestión, con interfaz adaptable a distintos tamaños de pantalla.
 
