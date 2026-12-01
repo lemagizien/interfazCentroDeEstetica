@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type IconName =
   | "arrow"
@@ -10,12 +10,14 @@ type IconName =
   | "home"
   | "logout"
   | "menu"
+  | "moon"
   | "people"
   | "plus"
   | "scissors"
   | "services"
   | "settings"
   | "sparkle"
+  | "sun"
   | "user";
 
 const paths: Record<IconName, ReactNode> = {
@@ -50,6 +52,7 @@ const paths: Record<IconName, ReactNode> = {
   ),
   logout: <path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />,
   people: (
     <>
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -78,6 +81,12 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   sparkle: <path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7L19 17Z" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </>
+  ),
   user: (
     <>
       <circle cx="12" cy="8" r="4" />
@@ -105,11 +114,20 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 }
 
 const services = [
-  { id: 1, name: "Limpieza facial", detail: "Renovación profunda", time: "60 min", price: "$28.000", icon: "sparkle" as IconName },
-  { id: 2, name: "Masajes", detail: "Relajante descontracturante", time: "45 min", price: "$24.000", icon: "services" as IconName },
-  { id: 3, name: "Manicuría", detail: "Esmaltado semipermanente", time: "50 min", price: "$18.500", icon: "sparkle" as IconName },
-  { id: 4, name: "Corte & brushing", detail: "Diseño personalizado", time: "60 min", price: "$22.000", icon: "scissors" as IconName },
+  { id: 1, name: "Limpieza facial", detail: "Renovación profunda", time: "60 min", price: "$28.000", image: "facial" },
+  { id: 2, name: "Masajes", detail: "Relajante descontracturante", time: "45 min", price: "$24.000", image: "massage" },
+  { id: 3, name: "Manicuría", detail: "Esmaltado semipermanente", time: "50 min", price: "$18.500", image: "manicure" },
+  { id: 4, name: "Corte & brushing", detail: "Diseño personalizado", time: "60 min", price: "$22.000", image: "hair" },
 ];
+
+function ServiceImage({ image }: { image: string }) {
+  return (
+    <span className="service-icon" aria-hidden="true">
+      <img className="service-image-light" src={`/service-icons/${image}-light.jpg`} alt="" width="104" height="104" />
+      <img className="service-image-dark" src={`/service-icons/${image}-dark.jpg`} alt="" width="104" height="104" />
+    </span>
+  );
+}
 
 const professionals = [
   { id: 1, name: "Sofía Méndez", role: "Cosmetóloga", initials: "SM" },
@@ -129,15 +147,30 @@ const slots = ["09:00", "10:30", "12:00", "15:30", "17:00", "18:30"];
 
 function Brand() {
   return (
-    <div className="brand">
-      <span className="brand-mark"><Icon name="sparkle" size={18} /></span>
-      <span className="brand-name">Alma</span>
-      <span className="brand-sub">ESTÉTICA</span>
+    <div className="brand" role="img" aria-label="Agendia">
+      <img className="brand-logo brand-logo-light" src="/logos/agendia-light.png" alt="" aria-hidden="true" />
+      <img className="brand-logo brand-logo-dark" src="/logos/agendia-dark.png" alt="" aria-hidden="true" />
     </div>
   );
 }
 
-function LoginApp({ enter }: { enter: (role: "client" | "admin") => void }) {
+function ThemeToggle({ theme, toggle }: { theme: "light" | "dark"; toggle: () => void }) {
+  const nextTheme = theme === "dark" ? "claro" : "oscuro";
+  return (
+    <button
+      className="theme-toggle"
+      type="button"
+      aria-label={`Cambiar a modo ${nextTheme}`}
+      title={`Cambiar a modo ${nextTheme}`}
+      aria-pressed={theme === "dark"}
+      onClick={toggle}
+    >
+      <Icon name={theme === "dark" ? "sun" : "moon"} size={18} />
+    </button>
+  );
+}
+
+function LoginApp({ enter, themeControl }: { enter: (role: "client" | "admin") => void; themeControl: ReactNode }) {
   const [register, setRegister] = useState(false);
   return (
     <main className="login-page">
@@ -151,8 +184,11 @@ function LoginApp({ enter }: { enter: (role: "client" | "admin") => void }) {
         <small className="photo-credit">Fotografía de Unsplash</small>
       </section>
       <section className="login-form-wrap">
-        <div className="login-form">
+        <header className="login-header">
           <span className="mobile-brand"><Brand /></span>
+          {themeControl}
+        </header>
+        <div className="login-form">
           <div className="login-heading">
             <span className="login-icon"><Icon name="user" /></span>
             <h2>{register ? "Creá tu cuenta" : "Qué bueno verte de nuevo"}</h2>
@@ -188,7 +224,7 @@ function LoginApp({ enter }: { enter: (role: "client" | "admin") => void }) {
   );
 }
 
-function ClientApp({ openAdmin, logout }: { openAdmin: () => void; logout: () => void }) {
+function ClientApp({ openAdmin, logout, themeControl }: { openAdmin: () => void; logout: () => void; themeControl: ReactNode }) {
   const [service, setService] = useState(1);
   const [professional, setProfessional] = useState(1);
   const [date, setDate] = useState(0);
@@ -207,6 +243,7 @@ function ClientApp({ openAdmin, logout }: { openAdmin: () => void; logout: () =>
           <button className="nav-link" onClick={openAdmin}>Administración</button>
         </nav>
         <div className="user-menu">
+          {themeControl}
           <span className="user-copy"><strong>Hola, Martina</strong><small>Mi cuenta</small></span>
           <span className="avatar avatar-small">MM</span>
           <Icon name="chevron" size={15} />
@@ -253,7 +290,7 @@ function ClientApp({ openAdmin, logout }: { openAdmin: () => void; logout: () =>
                       onClick={() => setService(item.id)}
                     >
                       {service === item.id && <span className="selected-check"><Icon name="check" size={13} /></span>}
-                      <span className="service-icon"><Icon name={item.icon} /></span>
+                      <ServiceImage image={item.image} />
                       <span className="service-info"><strong>{item.name}</strong><small>{item.detail}</small></span>
                       <span className="service-meta"><strong>{item.price}</strong><small><Icon name="clock" size={13} /> {item.time}</small></span>
                     </button>
@@ -304,7 +341,7 @@ function ClientApp({ openAdmin, logout }: { openAdmin: () => void; logout: () =>
             <aside className="summary-card">
               <span className="summary-label">RESUMEN DE TU TURNO</span>
               <div className="summary-service">
-                <span className="service-icon large"><Icon name={selectedService.icon} size={24} /></span>
+                <ServiceImage image={selectedService.image} />
                 <span><strong>{selectedService.name}</strong><small>{selectedService.detail}</small></span>
               </div>
               <div className="summary-line"><span><Icon name="user" /> Profesional</span><strong>{selectedProfessional.name}</strong></div>
@@ -319,7 +356,7 @@ function ClientApp({ openAdmin, logout }: { openAdmin: () => void; logout: () =>
           </div>
         </section>
       </main>
-      <footer><Brand /><span>Av. Corrientes 1847 · Buenos Aires</span><span>© 2025 Alma Estética</span></footer>
+      <footer><Brand /><span>Av. Corrientes 1847 · Buenos Aires</span><span>© 2025 Agendia</span></footer>
     </div>
   );
 }
@@ -331,7 +368,7 @@ const appointments = [
   { time: "15:30", client: "Agustina Silva", service: "Corte & brushing", pro: "Sofía Méndez", status: "Confirmado", initials: "AS" },
 ];
 
-function AdminApp({ closeAdmin, logout }: { closeAdmin: () => void; logout: () => void }) {
+function AdminApp({ closeAdmin, logout, themeControl }: { closeAdmin: () => void; logout: () => void; themeControl: ReactNode }) {
   const [active, setActive] = useState("Resumen");
   const nav = [
     ["Resumen", "grid"], ["Turnos", "calendar"], ["Servicios", "services"], ["Profesionales", "people"], ["Disponibilidad", "clock"],
@@ -354,7 +391,10 @@ function AdminApp({ closeAdmin, logout }: { closeAdmin: () => void; logout: () =
         <header className="admin-header">
           <button className="mobile-menu"><Icon name="menu" /></button>
           <span><h1>{active}</h1><p>Jueves, 18 de julio</p></span>
-          <div className="admin-profile"><span><strong>María González</strong><small>Administradora</small></span><span className="avatar avatar-small">MG</span><Icon name="chevron" size={15} /></div>
+          <div className="admin-header-actions">
+            {themeControl}
+            <div className="admin-profile"><span><strong>María González</strong><small>Administradora</small></span><span className="avatar avatar-small">MG</span><Icon name="chevron" size={15} /></div>
+          </div>
         </header>
 
         <div className="admin-content">
@@ -413,8 +453,22 @@ function AdminApp({ closeAdmin, logout }: { closeAdmin: () => void; logout: () =
 
 export default function App() {
   const [role, setRole] = useState<"client" | "admin" | null>(null);
-  if (!role) return <LoginApp enter={setRole} />;
-  return role === "admin"
-    ? <AdminApp closeAdmin={() => setRole("client")} logout={() => setRole(null)} />
-    : <ClientApp openAdmin={() => setRole("admin")} logout={() => setRole(null)} />;
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    window.localStorage.getItem("agendia-theme") === "dark" ? "dark" : "light",
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#11131e" : "#fbf9f6");
+    window.localStorage.setItem("agendia-theme", theme);
+  }, [theme]);
+
+  const themeControl = <ThemeToggle theme={theme} toggle={() => setTheme(theme === "dark" ? "light" : "dark")} />;
+  return !role ? (
+    <LoginApp enter={setRole} themeControl={themeControl} />
+  ) : role === "admin" ? (
+    <AdminApp closeAdmin={() => setRole("client")} logout={() => setRole(null)} themeControl={themeControl} />
+  ) : (
+    <ClientApp openAdmin={() => setRole("admin")} logout={() => setRole(null)} themeControl={themeControl} />
+  );
 }

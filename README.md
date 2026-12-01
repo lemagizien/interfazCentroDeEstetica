@@ -9,6 +9,7 @@ Aplicación web para la reserva y administración de turnos de un centro de est�
 - Resumen de la reserva con precio y confirmación visual.
 - Panel de administración con indicadores, agenda de ejemplo, equipo y accesos de gestión.
 - Navegación entre las vistas de cliente y administración.
+- Tema claro y oscuro desde el encabezado, con preferencia guardada en el navegador y logos PNG transparentes adaptados a cada tema.
 
 > **Estado:** es una demostración de frontend. Los datos son estáticos y las interacciones se mantienen en el navegador; no hay API, persistencia, autenticación real ni procesamiento de pagos.
 
@@ -51,6 +52,8 @@ src/
 ├── App.tsx       # Vistas de acceso, reserva de turnos y administración
 ├── index.css     # Estilos globales y diseño adaptable
 └── main.tsx      # Punto de entrada de React
+public/logos/     # Logos de Agendia para los temas claro y oscuro
+public/service-icons/ # Íconos optimizados para los servicios en ambos temas
 index.html        # Documento HTML principal
 vite.config.ts    # Configuración de Vite, React y Tailwind CSS
 ```
